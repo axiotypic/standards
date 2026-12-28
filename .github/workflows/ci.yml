@@ -78,6 +78,14 @@ jobs:
         with:
           persist-credentials: false
 
+      # First, because it installs the .NET that the next step's script builds the CLI with.
+      - name: Check a folder that has no standards
+        id: standards-missing
+        continue-on-error: true
+        uses: ./actions/check-agent-standards
+        with:
+          path: tests/fixtures
+
       - name: Make a repository that carries the standards
         id: trial
         shell: pwsh
@@ -104,11 +112,13 @@ jobs:
         with:
           path: ${{ steps.trial.outputs.path }}
 
-      - name: Require that check to have failed
+      - name: Require the first check and the last to have failed
         shell: pwsh
         env:
+          STANDARDS_MISSING: ${{ steps.standards-missing.outcome }}
           STANDARDS_EDITED: ${{ steps.standards-edited.outcome }}
         run: |
+          if ($env:STANDARDS_MISSING -ne 'failure') { throw "The check of a folder with no standards ended '$env:STANDARDS_MISSING'." }
           if ($env:STANDARDS_EDITED -ne 'failure') { throw "The check of an edited copy ended '$env:STANDARDS_EDITED'." }
 
   # The one check a ruleset needs to require. It fails unless every job above passed, so a job added
