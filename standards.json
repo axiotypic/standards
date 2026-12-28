@@ -1,0 +1,7 @@
+{
+  "format": "standards/1",
+  "repository": "axiotypic/standards",
+  "release": {
+    "app": "axiotypic-standards-release"
+  }
+}

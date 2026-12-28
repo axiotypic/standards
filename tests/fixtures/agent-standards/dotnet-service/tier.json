@@ -1,0 +1,31 @@
+{
+  "format": "acme-agent-tier/1",
+  "source": "acme-org/code",
+  "tier": "dotnet-service",
+  "order": 20,
+  "path": "",
+  "block": {
+    "path": "instructions/AGENTS.block.md",
+    "maxBytes": 3072
+  },
+  "guides": {
+    "docs/agents/domain.md": "docs/agents/domain.md",
+    "docs/exception-handling.md": "docs/exception-handling.md",
+    "docs/logging.md": "docs/logging.md"
+  },
+  "skills": [
+    "acme-fixture-build"
+  ],
+  "optional": {
+    "guides": {
+      "docs/javascript-package-management.md": "docs/javascript-package-management.md"
+    },
+    "skills": [
+      "fixture-vendored"
+    ]
+  },
+  "pin": {
+    "kind": "package",
+    "package": "Acme.Core.AgentStandards"
+  }
+}

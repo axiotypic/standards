@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The CLI behind this repository's actions. They build it from the source beside them, through
+       actions/_shared/Invoke-Standards.ps1, so running it needs no package feed and no token. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <AssemblyName>standards</AssemblyName>
+    <RootNamespace>Standards</RootNamespace>
+    <!-- Keeps the trimming and native AOT analyzers on, so the CLI can be published as a native
+         binary later without a rewrite: no reflection-based JSON, for one. -->
+    <IsAotCompatible>true</IsAotCompatible>
+    <JsonSerializerIsReflectionEnabledByDefault>false</JsonSerializerIsReflectionEnabledByDefault>
+    <!-- A machine with a later runtime alone still runs it. -->
+    <RollForward>Major</RollForward>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.CommandLine" Version="3.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Standards.Tests" />
+  </ItemGroup>
+
+</Project>

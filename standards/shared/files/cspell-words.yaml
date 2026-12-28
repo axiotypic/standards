@@ -1,0 +1,50 @@
+$schema: https://raw.githubusercontent.com/streetsidesoftware/cspell/main/cspell.schema.json
+version: '0.2'
+# Technical words many repositories use. A repository adds its own in its cspell.yaml, which imports
+# this file. An organisation's names are in its own tier's list.
+words:
+  - AAGUID
+  - Andika
+  - antiforgery
+  - apphost
+  - appsettings
+  - aspnetcore
+  - Azurite
+  - Blazor
+  - CIMD
+  - cspell
+  - dacpac
+  - dacpacs
+  - Dapr
+  - Initializable
+  - katex
+  - LASTEXITCODE
+  - macios
+  - Mailpit
+  - Mvvm
+  - oasdiff
+  - OIDC
+  - Pandoc
+  - Parsable
+  - pnpm
+  - pscustomobject
+  - pwsh
+  - Redgate
+  - refactorlog
+  - refactorlogs
+  - restext
+  - resx
+  - SixLabors
+  - slnf
+  - slnfs
+  - slnx
+  - sqlpackage
+  - sqlproj
+  - sqlprojs
+  - SSML
+  - TOTP
+  - Valkey
+  - WCAG
+  - WebAuthn
+  - worktrees
+  - Xunit

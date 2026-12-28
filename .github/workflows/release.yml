@@ -1,0 +1,156 @@
+name: release
+
+# Releases this repository, by hand: Actions → release → Run workflow, from main. Tick dry-run to
+# build and check the release without publishing it.
+#
+# Give the version for the first release, 1.0.0. After that, leave it empty to release the newest
+# main commit whose ci-required passed, at the version the Conventional Commit titles since the last
+# release call for.
+#
+# A tag cannot point at a commit that contains its own ID, so a release does not tag main. It adds
+# one commit on top of the main commit, in which every `axiotypic/standards/<path>@main` reference
+# names the release's tag, and tags that commit. Tags cannot move or be deleted, so a release only
+# ever runs its own code. Callers pin the tag's commit.
+#
+# `prepare` builds and checks that commit with a read-only token. `publish` runs in the `release`
+# environment. It builds the commit again, checks that it has the same tree, then pushes the tag and
+# creates the GitHub release as the release App, which standards.json names. README.md, "Releases",
+# has the setup.
+
+run-name: ${{ format('{0} {1}', inputs.dry-run && 'Check release' || 'Release', inputs.version && format('v{0}', inputs.version) || 'of main') }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: >-
+          Version to release, such as 1.0.0. The tag is v1.0.0. Empty releases main's newest commit
+          whose ci-required passed, at the version its titles since the last release call for.
+        required: false
+        type: string
+        default: ""
+      dry-run:
+        description: Build and check the release commit, but push and publish nothing.
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-26.04-arm
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      checks: read
+    outputs:
+      release: ${{ steps.next.outputs.release }}
+      version: ${{ steps.release.outputs.version }}
+      source: ${{ steps.release.outputs.source }}
+      tree: ${{ steps.release.outputs.tree }}
+    steps:
+      - name: Require main
+        if: ${{ github.ref != 'refs/heads/main' }}
+        shell: pwsh
+        run: throw "Releases are cut from main. Choose main in 'Use workflow from'."
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # every tag and origin/main
+          persist-credentials: false
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: src/global.json
+
+      # A version given by hand releases this run's commit, main's tip.
+      - name: Choose the release
+        id: next
+        shell: pwsh
+        env:
+          VERSION: ${{ inputs.version }}
+          TIP: ${{ github.sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ($env:VERSION) {
+            "release=true", "source=$env:TIP" | Out-File -LiteralPath $env:GITHUB_OUTPUT -Append -Encoding utf8
+            return
+          }
+          ./actions/_shared/Invoke-Standards.ps1 release next --required-check ci-required
+
+      - name: Build and check the release commit
+        id: release
+        if: ${{ steps.next.outputs.release == 'true' }}
+        shell: pwsh
+        env:
+          VERSION: ${{ inputs.version || steps.next.outputs.version }}
+          SOURCE: ${{ steps.next.outputs.source }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          ./actions/_shared/Invoke-Standards.ps1 release create --version $env:VERSION --source $env:SOURCE --required-check ci-required
+
+  publish:
+    needs: prepare
+    if: ${{ !inputs.dry-run && needs.prepare.outputs.release == 'true' }}
+    runs-on: ubuntu-26.04-arm
+    timeout-minutes: 10
+    environment: release
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: src/global.json
+
+      # The release commit rewrites files under .github/workflows, so pushing it needs workflows
+      # write as well as contents write.
+      - name: Get a release token
+        id: token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-workflows: write
+
+      - name: Commit as the release App
+        shell: pwsh
+        env:
+          APP_SLUG: ${{ steps.token.outputs.app-slug }}
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+        run: |
+          $login = "$env:APP_SLUG[bot]"
+          $id = gh api "users/$login" --jq .id
+          if ($LASTEXITCODE -ne 0 -or $id -notmatch '^\d+$') { throw "Could not find the user ID of $login." }
+          git config user.name $login
+          git config user.email "$id+$login@users.noreply.github.com"
+
+      - name: Push the tag and create the GitHub release
+        shell: pwsh
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+          SOURCE: ${{ needs.prepare.outputs.source }}
+          EXPECTED_TREE: ${{ needs.prepare.outputs.tree }}
+          APP_SLUG: ${{ steps.token.outputs.app-slug }}
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          RELEASE_TOKEN: ${{ steps.token.outputs.token }}
+        run: >-
+          ./actions/_shared/Invoke-Standards.ps1 release create --version $env:VERSION --source $env:SOURCE
+          --expected-tree $env:EXPECTED_TREE --publish --app $env:APP_SLUG
