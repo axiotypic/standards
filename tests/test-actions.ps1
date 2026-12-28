@@ -31,7 +31,7 @@ function Read-Action([string] $Name) {
 
 $launcher = '& "$env:GITHUB_ACTION_PATH/../_shared/Invoke-Standards.ps1"'
 $folders = @(Get-ChildItem -LiteralPath (Join-Path $root 'actions') -Directory | Where-Object Name -NE '_shared' | Sort-Object Name)
-Assert-True (($folders.Name -join ' ') -ceq 'check-agent-standards') 'This test knows every action.'
+Assert-True (($folders.Name -join ' ') -ceq 'check-agent-standards check-pins') 'This test knows every action.'
 
 foreach ($folder in $folders) {
     $action = Read-Action $folder.Name
@@ -65,6 +65,12 @@ $check = Read-Action 'check-agent-standards'
 Assert-True ($check.Steps['Build the standards CLI'] -match '(?m)^      id: tool$' -and $check.Steps['Build the standards CLI'] -notmatch '(?m)^\s+if:') 'The CLI is built in a step of its own, before either check.'
 Assert-True ($check.Steps['Check the pins'].Contains('ACTION_REF: ${{ github.action_ref }}') -and $check.Steps['Check the pins'].Contains('--action-path $env:GITHUB_ACTION_PATH')) 'The pin check is given the ref the action runs at, and its path.'
 Assert-True ($check.Steps['Check the copied agent standards'].Contains("if: `${{ !cancelled() && steps.tool.outcome == 'success' }}")) 'The copies are checked even when a pin fails, and not when the CLI did not build.'
+
+# --- check-pins ------------------------------------------------------------------------------------
+
+$pins = Read-Action 'check-pins'
+Assert-True ($pins.Steps['Check the pins'].Contains('--action-path $env:CALLER_PATH') -and $pins.Steps['Check the pins'].Contains('--settings $env:SETTINGS_PATH')) "The pins are checked with the calling action's folder and settings, not with this action's."
+Assert-True ($pins.Text -notmatch '\$\{\{\s*github\.action_ref') "...and not at this action's ref, which is not the caller's."
 
 # --- The workflow ----------------------------------------------------------------------------------
 

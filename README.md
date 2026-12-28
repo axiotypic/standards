@@ -11,6 +11,7 @@ or is not the release pinned. Any repository on GitHub can use them, public or p
 | --- | --- |
 | [`standards/shared`](standards/shared) | The standards |
 | [`actions/check-agent-standards`](actions/check-agent-standards/action.yml) | The check, as a GitHub action |
+| [`actions/check-pins`](actions/check-pins/action.yml) | A check of an organisation's own pins, for [its own action](#add-an-organisations-own-rules) to call |
 | [`src/`](src) | The `standards` command-line tool, which copies and checks them, and its tests |
 | `eng/`, `tests/` | What this repository's own workflows run |
 
@@ -85,6 +86,25 @@ block goes in `AGENTS.md`: a lower number comes first, and the shared tier is 10
 when a repository pins the tier in a `uses:` line, or `package` when the tier arrives in a NuGet package
 named in `Directory.Packages.props`.
 
+With `workflows`, each repository needs a `uses:` line that pins the organisation's repository. An action
+there that does nothing but check those pins gives it one:
+
+```yaml
+name: Check pins
+description: Fails when a pin of this repository is not a release's commit, labelled with its tag.
+runs:
+  using: composite
+  steps:
+    - uses: axiotypic/standards/actions/check-pins@<commit ID> # vX.Y.Z
+      with:
+        settings: ${{ github.action_path }}/../../standards.json
+        action-path: ${{ github.action_path }}
+```
+
+It goes in `actions/<name>/action.yml`, with the organisation's [settings](#settings) at the top of the
+repository. Each release there needs the record of its releases that `release` writes to
+`eng/data/release.json`. Run from anything else, such as a branch, the check says so and checks no pins.
+
 A tier can move to another repository. A sync refuses to overwrite what a tier from another source
 copied, so the first sync after the move names the old source with `--replaces <owner>/<name>`. It takes
 over the old copies where they are, and deletes those the tier no longer has.
@@ -127,7 +147,7 @@ A repository that runs no sync leaves out `sync`, as this one does.
 ## The tool
 
 The `standards` tool builds from this repository's source, with public packages from nuget.org, so
-running it needs no feed and no token. The action runs it through
+running it needs no feed and no token. The actions run it through
 [`Invoke-Standards.ps1`](actions/_shared/Invoke-Standards.ps1), which builds it once a job. The build
 reads only this repository's files. Of the job's variables, it sees only those that .NET needs to run
 and to reach nuget.org. It needs the .NET SDK in [`src/global.json`](src/global.json) or a later one.

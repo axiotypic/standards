@@ -112,14 +112,48 @@ jobs:
         with:
           path: ${{ steps.trial.outputs.path }}
 
-      - name: Require the first check and the last to have failed
+      - name: Make an action of another repository, and a repository that pins it
+        id: hub
+        shell: pwsh
+        run: |
+          $trial = Join-Path $env:RUNNER_TEMP 'trial-hub'
+          $action = ./tests/fixtures/New-TrialHub.ps1 -Path $trial
+          "path=$trial/caller", "action-path=$action" >> $env:GITHUB_OUTPUT
+
+      - name: Check its pins
+        uses: ./actions/check-pins
+        with:
+          path: ${{ steps.hub.outputs.path }}
+          settings: ${{ steps.hub.outputs.action-path }}/../../hub.json
+          action-path: ${{ steps.hub.outputs.action-path }}
+
+      - name: Edit a pin's label
+        shell: pwsh
+        env:
+          CALLER: ${{ steps.hub.outputs.path }}
+        run: |
+          $workflow = Join-Path $env:CALLER '.github/workflows/ci.yml'
+          (Get-Content -Raw -LiteralPath $workflow).Replace('# v1.2.3', '# v1.2.4') | Set-Content -LiteralPath $workflow
+
+      - name: Check its pins again
+        id: pins-edited
+        continue-on-error: true
+        uses: ./actions/check-pins
+        with:
+          path: ${{ steps.hub.outputs.path }}
+          settings: ${{ steps.hub.outputs.action-path }}/../../hub.json
+          action-path: ${{ steps.hub.outputs.action-path }}
+
+      - name: Require each check that should fail to have failed
         shell: pwsh
         env:
           STANDARDS_MISSING: ${{ steps.standards-missing.outcome }}
           STANDARDS_EDITED: ${{ steps.standards-edited.outcome }}
+          PINS_EDITED: ${{ steps.pins-edited.outcome }}
         run: |
           if ($env:STANDARDS_MISSING -ne 'failure') { throw "The check of a folder with no standards ended '$env:STANDARDS_MISSING'." }
           if ($env:STANDARDS_EDITED -ne 'failure') { throw "The check of an edited copy ended '$env:STANDARDS_EDITED'." }
+          if ($env:PINS_EDITED -ne 'failure') { throw "The check of a pin with the wrong label ended '$env:PINS_EDITED'." }
 
   # The one check a ruleset needs to require. It fails unless every job above passed, so a job added
   # here is required without a change to the ruleset.

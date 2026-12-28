@@ -40,13 +40,19 @@ internal static class TierCommands
         };
         var command = new Command(
             "check-pins",
-            "Fails a uses: line that pins this repository at anything but a release's commit, with that release's tag in its comment.")
+            "Fails a uses: line that pins the settings' repository at anything but a release's commit, with that release's tag in its comment.")
         {
             targetRoot, actionRef, actionPath, manifest,
         };
         command.SetAction(parsed => Guard(actions, "check-pins", () =>
         {
             var path = parsed.GetValue(actionPath) ?? string.Empty;
+            if (path.Length == 0 && parsed.GetResult(actionPath) is { Implicit: false })
+            {
+                // Without it there is no release to read, and the check would pass with nothing checked.
+                throw new AgentStandardsException("--action-path is empty. Give it github.action_path.");
+            }
+
             var record = parsed.GetValue(manifest) is { Length: > 0 } given ? given
                 : path.Length > 0 ? Path.Combine(path, "../../eng/data/release.json")
                 : string.Empty;

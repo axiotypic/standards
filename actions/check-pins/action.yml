@@ -1,0 +1,49 @@
+name: Check pins
+description: >-
+  Fails when a repository pins an organisation's own actions at anything but a release's commit
+  labelled with its tag. An organisation that keeps standards of its own calls this from an action of
+  its own, which its repositories pin. It reads only the checkout, and needs no token.
+
+inputs:
+  path:
+    description: The repository checkout to check.
+    required: false
+    default: .
+  settings:
+    description: The settings file of the repository whose pins to check, beside the calling action.
+    required: true
+  action-path:
+    description: >-
+      The calling action's own github.action_path. Its download folder names the commit it runs at, and
+      eng/data/release.json, two folders above it, lists the releases before it.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    # The standards CLI builds with .NET. A runner without the SDK it names, such as ubuntu-slim, gets
+    # it here.
+    - name: Find the .NET SDK
+      id: sdk
+      shell: pwsh
+      run: '& "$env:GITHUB_ACTION_PATH/../_shared/Get-StandardsSdk.ps1" | Out-Null'
+
+    - name: Install the .NET SDK
+      if: ${{ steps.sdk.outputs.install == 'true' }}
+      uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+      with:
+        global-json-file: ${{ steps.sdk.outputs.global-json-file }}
+
+    # There is no input for the calling action's ref. The runner sets github.action_ref to this action's
+    # before it reads these inputs, so a caller could only pass the wrong one.
+    - name: Check the pins
+      shell: pwsh
+      env:
+        TARGET_PATH: ${{ inputs.path }}
+        SETTINGS_PATH: ${{ inputs.settings }}
+        CALLER_PATH: ${{ inputs.action-path }}
+      run: >-
+        & "$env:GITHUB_ACTION_PATH/../_shared/Invoke-Standards.ps1" check-pins
+        --settings $env:SETTINGS_PATH
+        --target-root $env:TARGET_PATH
+        --action-path $env:CALLER_PATH

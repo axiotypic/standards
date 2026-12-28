@@ -60,6 +60,39 @@ public abstract class ReleasePinCheckTests : IDisposable
         Assert.Equal("Every acme-org/standards pin (2) is a release's commit, labelled with its tag, up to v0.20.0.\n", run.Text);
     }
 
+    /// <summary>What <c>actions/check-pins</c> runs: another repository's settings, and the folder of the action that called it.</summary>
+    [Fact]
+    public void Another_repositorys_pins_are_checked_with_its_own_settings_and_the_calling_actions_folder()
+    {
+        var release = _work[$"_actions/acme-org/hub/{_v20}"];
+        StandardsWork.Write(Path.Combine(release, "eng/data/release.json"), File.ReadAllText(_manifest));
+        var settings = Path.Combine(release, "hub.json");
+        StandardsWork.Write(settings, File.ReadAllText(RepositoryFiles.Settings).Replace("\"acme-org/standards\"", "\"acme-org/hub\"", StringComparison.Ordinal));
+        var target = _work["caller"];
+
+        string Run(int expected, string label)
+        {
+            StandardsWork.Write(
+                Path.Combine(target, ".github/workflows/ci.yml"),
+                $"      - uses: acme-org/hub/actions/check-pins@{_v20} # {label}\n      - uses: acme-org/standards/actions/check-agent-standards@{_branch} # v9.9.9\n");
+            using var job = new FakeJob();
+            Assert.Equal(expected, job.Run(IsolatedProcessRunner.Instance, "check-pins", "--settings", settings, "--target-root", target, "--action-path", Path.Combine(release, "actions/check-pins")));
+            return job.Log.ToString();
+        }
+
+        Assert.Contains("Every acme-org/hub pin (1) is a release's commit", Run(0, "v0.20.0"), StringComparison.Ordinal);
+        Assert.Contains("but labelled # v0.19.0. Label it # v0.20.0.", Run(1, "v0.19.0"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void An_empty_action_path_fails_rather_than_check_nothing()
+    {
+        using var job = new FakeJob();
+
+        Assert.Equal(1, job.Run(IsolatedProcessRunner.Instance, "check-pins", "--target-root", _work.Root, "--action-path", string.Empty));
+        Assert.Contains("--action-path is empty. Give it github.action_path.", job.Log.ToString(), StringComparison.Ordinal);
+    }
+
     [Fact]
     public void Pins_to_earlier_releases_pass()
     {
