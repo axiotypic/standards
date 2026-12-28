@@ -1,0 +1,59 @@
+name: Check agent standards
+description: >-
+  Fails when a tier of agent standards copied into the repository has been edited in place, or is
+  not the version the repository pins. It checks every tier that docs/agents/synced.json records,
+  such as the shared tier against the repository's uses: pins, and a tier delivered as a package
+  against Directory.Packages.props. It also fails a pin of axiotypic/standards that is not a
+  release's commit labelled with its tag. It reads only the checkout, and needs no token.
+
+inputs:
+  path:
+    description: The repository checkout to check.
+    required: false
+    default: .
+
+runs:
+  using: composite
+  steps:
+    # The standards CLI builds with .NET. A runner without the SDK it names, such as ubuntu-slim, gets
+    # it here.
+    - name: Find the .NET SDK
+      id: sdk
+      shell: pwsh
+      run: '& "$env:GITHUB_ACTION_PATH/../_shared/Get-StandardsSdk.ps1" | Out-Null'
+
+    - name: Install the .NET SDK
+      if: ${{ steps.sdk.outputs.install == 'true' }}
+      uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+      with:
+        global-json-file: ${{ steps.sdk.outputs.global-json-file }}
+
+    # Built once here, so a build that fails is one error and both checks are skipped, rather than
+    # each check failing on the same build.
+    - name: Build the standards CLI
+      id: tool
+      shell: pwsh
+      run: '& "$env:GITHUB_ACTION_PATH/../_shared/Invoke-Standards.ps1" --version'
+
+    # A release carries eng/data/release.json, the releases up to it; the ref this action runs at is
+    # its own commit, which the release cannot record.
+    - name: Check the pins
+      shell: pwsh
+      env:
+        TARGET_PATH: ${{ inputs.path }}
+        ACTION_REF: ${{ github.action_ref }}
+      run: >-
+        & "$env:GITHUB_ACTION_PATH/../_shared/Invoke-Standards.ps1" check-pins
+        --target-root $env:TARGET_PATH
+        --action-ref $env:ACTION_REF
+        --action-path $env:GITHUB_ACTION_PATH
+
+    # Run even when a pin fails, but not when there is no tool to run.
+    - name: Check the copied agent standards
+      if: ${{ !cancelled() && steps.tool.outcome == 'success' }}
+      shell: pwsh
+      env:
+        TARGET_PATH: ${{ inputs.path }}
+      run: >-
+        & "$env:GITHUB_ACTION_PATH/../_shared/Invoke-Standards.ps1" check
+        --target-root $env:TARGET_PATH

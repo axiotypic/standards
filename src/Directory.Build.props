@@ -1,0 +1,16 @@
+<Project>
+
+  <PropertyGroup>
+    <!-- .NET 11 previews these rules. Switch to the supported setting once there is one. -->
+    <LangVersion>preview</LangVersion>
+    <Features>$(Features);updated-memory-safety-rules</Features>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <!-- Ordinal comparisons and no ICU: the CLI reads SHAs, paths and JSON, never a user's text. -->
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+</Project>

@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- xUnit v3 on Microsoft.Testing.Platform. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
+    <RollForward>Major</RollForward>
+    <!-- CA1707: a test's name is a sentence, with underscores for its spaces. CA1816: a class of tests
+         run in both object formats is abstract, and no test class has a finalizer to suppress. -->
+    <NoWarn>$(NoWarn);CA1707;CA1816</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3.mtp-v2" Version="4.0.4" />
+    <PackageReference Include="xunit.analyzers" Version="2.4.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.Testing.Platform" Version="2.5.3" />
+    <PackageReference Include="Microsoft.Testing.Platform.MSBuild" Version="2.5.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <!-- The fake gh, the temporary git repository and the fake job every command's tests share. -->
+    <Using Include="Standards.Tests.Testing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Standards\Standards.csproj" />
+  </ItemGroup>
+
+</Project>

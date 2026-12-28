@@ -1,0 +1,46 @@
+{
+  "format": "agent-tier/3",
+  "source": "axiotypic/standards",
+  "tier": "shared",
+  "order": 10,
+  "path": "standards/shared",
+  "block": {
+    "path": "instructions/AGENTS.block.md",
+    "maxBytes": 3072
+  },
+  "guides": {
+    "docs/conventions.md": "docs/agents/conventions.md",
+    "docs/triage-labels.md": "docs/agents/triage-labels.md"
+  },
+  "skills": [
+    "code-review",
+    "create-issue",
+    "create-pr",
+    "resolve-issue"
+  ],
+  "optional": {
+    "guides": {},
+    "skills": [],
+    "files": {
+      "files/cspell-words.yaml": "cspell-words.yaml",
+      "files/spelling.dic": "spelling.dic",
+      "files/test-spelling.ps1": "eng/scripts/test-spelling.ps1",
+      "files/PSScriptAnalyzerSettings.psd1": "PSScriptAnalyzerSettings.psd1",
+      "files/markdownlint-base.yaml": ".markdownlint-base.yaml",
+      "files/ruff-base.toml": "ruff-base.toml",
+      "files/analyzers.globalconfig": "eng/analyzers.globalconfig",
+      "files/bicepconfig.json": "infra/bicepconfig.json",
+      "files/pull_request_template.md": ".github/pull_request_template.md",
+      "files/ISSUE_TEMPLATE/config.yml": ".github/ISSUE_TEMPLATE/config.yml",
+      "files/ISSUE_TEMPLATE/bug.yml": ".github/ISSUE_TEMPLATE/bug.yml",
+      "files/ISSUE_TEMPLATE/feature.yml": ".github/ISSUE_TEMPLATE/feature.yml",
+      "files/ISSUE_TEMPLATE/task.yml": ".github/ISSUE_TEMPLATE/task.yml"
+    },
+    "blocks": {
+      "files/editorconfig": ".editorconfig"
+    }
+  },
+  "pin": {
+    "kind": "workflows"
+  }
+}

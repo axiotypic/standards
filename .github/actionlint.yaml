@@ -1,0 +1,5 @@
+# GitHub-hosted labels newer than actionlint's built-in list. actionlint reads custom labels from
+# this key, though these are not self-hosted runners.
+self-hosted-runner:
+  labels:
+    - ubuntu-26.04-arm

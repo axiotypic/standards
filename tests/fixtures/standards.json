@@ -1,0 +1,12 @@
+{
+  "format": "standards/1",
+  "repository": "acme-org/standards",
+  "release": {
+    "app": "acme-org-release"
+  },
+  "sync": {
+    "owners": ["acme-org"],
+    "branch": "acme-org-standards/agent-standards",
+    "title": "ci: take acme-org/standards {version} and its shared standards"
+  }
+}

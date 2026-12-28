@@ -1,0 +1,131 @@
+name: ci
+
+# Lints the workflows, runs the tests and runs the action from the checkout. It runs on draft pull requests, and on one whose base is
+# another branch, so a stacked change is tested before the change below it merges.
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-slim
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install actionlint
+        shell: bash
+        env:
+          VERSION: 1.7.12
+          SHA256_AMD64: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+          SHA256_ARM64: 325e971b6ba9bfa504672e29be93c24981eeb1c07576d730e9f7c8805afff0c6
+        run: |
+          set -euo pipefail
+          case "$(uname -m)" in
+            x86_64) arch=amd64; sha256="$SHA256_AMD64" ;;
+            aarch64 | arm64) arch=arm64; sha256="$SHA256_ARM64" ;;
+            *) echo "Unsupported architecture $(uname -m)" >&2; exit 1 ;;
+          esac
+          archive="actionlint_${VERSION}_linux_${arch}.tar.gz"
+          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/$archive" \
+            "https://github.com/rhysd/actionlint/releases/download/v${VERSION}/${archive}"
+          echo "${sha256}  $RUNNER_TEMP/$archive" | sha256sum --check --strict
+          tar --extract --gzip --file "$RUNNER_TEMP/$archive" --directory "$RUNNER_TEMP" actionlint
+
+      - name: Lint workflows
+        run: '"$RUNNER_TEMP/actionlint" -color'
+
+  tests:
+    runs-on: ubuntu-26.04-arm
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: src/global.json
+
+      - name: Run the tests
+        shell: pwsh
+        run: ./eng/test.ps1
+
+  # Runs the action as another repository would, from this checkout, on a runner without .NET, so the
+  # action installs it. It must pass on what is right and fail on what is wrong.
+  actions:
+    runs-on: ubuntu-slim
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Make a repository that carries the standards
+        id: trial
+        shell: pwsh
+        run: |
+          $trial = Join-Path $env:RUNNER_TEMP 'trial'
+          ./tests/fixtures/New-TrialRepository.ps1 -Path $trial
+          "path=$trial" >> $env:GITHUB_OUTPUT
+
+      - name: Check its standards
+        uses: ./actions/check-agent-standards
+        with:
+          path: ${{ steps.trial.outputs.path }}
+
+      - name: Edit a copy
+        shell: pwsh
+        env:
+          TRIAL: ${{ steps.trial.outputs.path }}
+        run: Add-Content -LiteralPath (Join-Path $env:TRIAL 'docs/agents/conventions.md') -Value 'An edit made in place.'
+
+      - name: Check its standards again
+        id: standards-edited
+        continue-on-error: true
+        uses: ./actions/check-agent-standards
+        with:
+          path: ${{ steps.trial.outputs.path }}
+
+      - name: Require that check to have failed
+        shell: pwsh
+        env:
+          STANDARDS_EDITED: ${{ steps.standards-edited.outcome }}
+        run: |
+          if ($env:STANDARDS_EDITED -ne 'failure') { throw "The check of an edited copy ended '$env:STANDARDS_EDITED'." }
+
+  # The one check a ruleset needs to require. It fails unless every job above passed, so a job added
+  # here is required without a change to the ruleset.
+  ci-required:
+    if: ${{ always() }}
+    needs: [lint, tests, actions]
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Require every job to pass
+        shell: bash
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Results: $RESULTS"
+          for result in $RESULTS; do
+            if [ "$result" != success ]; then exit 1; fi
+          done

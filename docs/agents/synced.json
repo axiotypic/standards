@@ -1,0 +1,32 @@
+{
+  "format": "agent-standards/2",
+  "tiers": [
+    {
+      "source": "axiotypic/standards",
+      "tier": "shared",
+      "order": 10,
+      "version": "v0.0.0",
+      "pin": {
+        "kind": "workflows"
+      },
+      "agentsBlock": "213cf0e8b3c5762c49862ec876e07407b4420c7ee4bab2bf785f579b62a52ace",
+      "files": {
+        ".agents/skills/standards-code-review/SKILL.md": "ecfe8bc6eb15df2a14127bf0efe66448daa6308945435fc48904661f7031ddff",
+        ".agents/skills/standards-create-issue/SKILL.md": "7ef442a2805c66efc5b8ecd1f330077245d0390d3c8077bbce083d7a7cbf08ab",
+        ".agents/skills/standards-create-pr/SKILL.md": "b99fabd4d8bad221d51600b29f5eed1b3330bfbfd94b4c022da0a3687b27d3d0",
+        ".agents/skills/standards-resolve-issue/SKILL.md": "31b6ab82a8130fed89abf7dc5a6eb87b5a0b00ebf5591b64df14b89ca965aaf5",
+        ".claude/skills/standards-code-review/SKILL.md": "ecfe8bc6eb15df2a14127bf0efe66448daa6308945435fc48904661f7031ddff",
+        ".claude/skills/standards-create-issue/SKILL.md": "7ef442a2805c66efc5b8ecd1f330077245d0390d3c8077bbce083d7a7cbf08ab",
+        ".claude/skills/standards-create-pr/SKILL.md": "b99fabd4d8bad221d51600b29f5eed1b3330bfbfd94b4c022da0a3687b27d3d0",
+        ".claude/skills/standards-resolve-issue/SKILL.md": "31b6ab82a8130fed89abf7dc5a6eb87b5a0b00ebf5591b64df14b89ca965aaf5",
+        ".github/ISSUE_TEMPLATE/bug.yml": "32533f76cc68d6fa1d6f3174762cd85737632d2dc88902de476fc2405b055346",
+        ".github/ISSUE_TEMPLATE/config.yml": "2851e1fed63c006f69f40b2c9ef0097bc15f2387781931f0acc1d4e702f1b117",
+        ".github/ISSUE_TEMPLATE/feature.yml": "12b8b64bcf02042cbdf25ef353afc32723c7295e8405a0dcce2727109083b17d",
+        ".github/ISSUE_TEMPLATE/task.yml": "1f63d8ae49b050321d15206178d349082d0c66bfea5bc41c946f8fc09b5df348",
+        ".github/pull_request_template.md": "40a1063b99c31d704268dab03ae11776427a2a8042e1c8e6bd75f8d72c433dfe",
+        "docs/agents/conventions.md": "b0885234ccbb743a61a34ceb4d9532208efdc358a754652f6b15b7113e238778",
+        "docs/agents/triage-labels.md": "aa9f62b426569c423bea029bd0e29232f28dd932f93c809d924e0524a2b962b0"
+      }
+    }
+  ]
+}

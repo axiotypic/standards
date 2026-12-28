@@ -1,0 +1,11 @@
+{
+  "skillPrefix": "standards-",
+  "tiers": {
+    "shared": {
+      "files": [
+        ".github/pull_request_template.md",
+        ".github/ISSUE_TEMPLATE/"
+      ]
+    }
+  }
+}
