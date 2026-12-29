@@ -3,7 +3,7 @@ name: release
 # Releases this repository, by hand: Actions → release → Run workflow, from main. Tick dry-run to
 # build and check the release without publishing it.
 #
-# Give the version for the first release, 1.0.0. After that, leave it empty to release the newest
+# Give the version for the first release, 0.1.0. After that, leave it empty to release the newest
 # main commit whose ci-required passed, at the version the Conventional Commit titles since the last
 # release call for.
 #
@@ -24,7 +24,7 @@ on:
     inputs:
       version:
         description: >-
-          Version to release, such as 1.0.0. The tag is v1.0.0. Empty releases main's newest commit
+          Version to release, such as 0.1.0. The tag is v0.1.0. Empty releases main's newest commit
           whose ci-required passed, at the version its titles since the last release call for.
         required: false
         type: string
