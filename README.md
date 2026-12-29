@@ -165,11 +165,13 @@ A maintainer runs [`release`](.github/workflows/release.yml) from `main` in the 
 `dry-run` box builds and checks the release without publishing it. The first release is given its
 version. After that, the pull request titles merged since the last release decide it, by
 [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) and
-[Semantic Versioning](https://semver.org/).
+[Semantic Versioning](https://semver.org/). Before 1.0.0, a breaking change raises the minor version, as a
+feature does.
 
 A release is one commit on top of a `main` commit. In it, every reference this repository makes to
 itself names the release's tag, so a release only runs its own code. Its notes list the pull requests
-since the last one. A tag never moves, so a mistake is put right by another release.
+since the last one, and a `!` in a title marks a breaking change. A tag never moves, so a mistake is put
+right by another release.
 
 An administrator sets this up once:
 
