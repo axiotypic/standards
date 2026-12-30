@@ -23,7 +23,8 @@ for one line, put `// swift-format-ignore: <rule>` above it and say why.
 
 ## Compiler settings
 
-`Package.swift` cannot read settings from another file, so put these in each one and give them to every target:
+Swift Package Manager has no way for a package to inherit settings. So put these in each `Package.swift`, and give them
+to every target:
 
 ```swift
 // swift-tools-version: 6.2
@@ -40,6 +41,8 @@ let settings: [SwiftSetting] = [
 ]
 ```
 
+- Do not read the settings from a file. `Package.swift` can do that in its own repository, but it then fails in a
+  project that fetches the package. Swift Package Manager runs it there before it checks out the other files.
 - Set `swiftLanguageModes: [.v6]` on the package.
 - Warnings are errors only in the repository itself. Swift Package Manager ignores that setting in a dependency.
 - In a target of views, add `.defaultIsolation(MainActor.self)`. Leave it out of a library that does work of its own.
