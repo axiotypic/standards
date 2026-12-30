@@ -1,0 +1,11 @@
+{
+  "_comment": "Written by standards release create into release v0.2.0 only. check-agent-standards reads it to refuse a pin of axiotypic/standards that is not a release's commit.",
+  "version": "0.2.0",
+  "source": "0fed725816572d609e38863693d9e11b71ecf86d2ab6ab7ea68384b9c32926f9",
+  "releases": [
+    {
+      "tag": "v0.1.0",
+      "commit": "3f1b2969070363dc945d8b1f026085556b6c848f2231988c32a0fb71d44d9fc2"
+    }
+  ]
+}
