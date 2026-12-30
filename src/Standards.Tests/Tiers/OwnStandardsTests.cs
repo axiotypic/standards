@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Standards.Tiers;
@@ -99,6 +100,7 @@ public sealed partial class OwnStandardsTests
     [InlineData("files/PSScriptAnalyzerSettings.psd1", @"MaximumLineLength = (\d+)")]
     [InlineData("files/markdownlint-base.yaml", @"line_length: (\d+)")]
     [InlineData("files/ruff-base.toml", @"line-length = (\d+)")]
+    [InlineData("files/prettierrc.yaml", @"printWidth: (\d+)")]
     public void Each_languages_line_limit_is_the_one_in_editorconfig(string path, string pattern)
     {
         var limit = Regex.Match(File.ReadAllText(Path.Combine(Shared, "files/editorconfig")), @"(?m)^max_line_length = (\d+)$").Groups[1].Value;
@@ -111,6 +113,7 @@ public sealed partial class OwnStandardsTests
     [InlineData("PSScriptAnalyzerSettings.psd1")]
     [InlineData("eng/analyzers.globalconfig")]
     [InlineData("ruff-base.toml")]
+    [InlineData(".prettierrc.yaml")]
     public void A_copy_of_a_languages_settings_says_where_to_change_it(string target)
     {
         using var work = new StandardsWork();
@@ -122,12 +125,25 @@ public sealed partial class OwnStandardsTests
         Assert.StartsWith($"# Copied from {Settings.Repository} standards/shared/files/", File.ReadAllText(Path.Combine(repository, target)), StringComparison.Ordinal);
     }
 
+    /// <summary>The note that the sync adds needs a comment, which it does not write in JSON, so these hold their own.</summary>
+    [Theory]
+    [InlineData("files/tsconfig-base.json")]
+    [InlineData("files/oxlintrc-base.json")]
+    public void TypeScript_settings_say_that_they_are_a_copy_and_use_no_other_file(string path)
+    {
+        var text = File.ReadAllText(Path.Combine(Shared, path));
+        var settings = JsonNode.Parse(text, documentOptions: new() { CommentHandling = JsonCommentHandling.Skip })!.AsObject();
+
+        Assert.Contains(AgentText.StatePath, text, StringComparison.Ordinal);
+        Assert.All(["extends", "references", "files", "include", "jsPlugins"], key => Assert.False(settings.ContainsKey(key), $"{path} has {key}."));
+    }
+
     [Fact]
     public void The_baseline_of_versions_has_the_cspell_that_the_spelling_script_takes()
     {
         var versions = JsonNode.Parse(File.ReadAllText(Path.Combine(Shared, "versions.json")))!["versions"]!.AsObject();
 
-        Assert.Equal(["node", "pnpm", "dotnet", "python", "cspell"], versions.Select(version => version.Key));
+        Assert.Equal(["node", "pnpm", "dotnet", "python", "cspell", "typescript", "oxlint", "prettier"], versions.Select(version => version.Key));
         Assert.All(versions, version => Assert.Matches(@"^\d+(\.\d+){1,2}$", (string)version.Value!));
         Assert.Contains($"cspell {versions["cspell"]}", File.ReadAllText(Path.Combine(Shared, "files/test-spelling.ps1")), StringComparison.Ordinal);
     }
@@ -143,7 +159,14 @@ public sealed partial class OwnStandardsTests
         Write(target, "eng/data/agent-standards.json", new JsonObject
         {
             ["skillPrefix"] = "abc-",
-            ["tiers"] = new JsonObject { [tier.Tier] = new JsonObject { ["files"] = new JsonArray([.. tier.Files.Concat(tier.Blocks).Select(part => (JsonNode)part.Target)]) } },
+            ["tiers"] = new JsonObject
+            {
+                [tier.Tier] = new JsonObject
+                {
+                    ["guides"] = new JsonArray([.. tier.Guides.Where(part => part.Optional).Select(part => (JsonNode)part.Target)]),
+                    ["files"] = new JsonArray([.. tier.Files.Concat(tier.Blocks).Select(part => (JsonNode)part.Target)]),
+                },
+            },
         }.ToJsonString());
 
         AssertPasses(Sync(Shared, target, "v1.0.0", insertBlock: true));
