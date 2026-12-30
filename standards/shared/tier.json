@@ -20,7 +20,8 @@
   ],
   "optional": {
     "guides": {
-      "docs/typescript.md": "docs/agents/typescript.md"
+      "docs/typescript.md": "docs/agents/typescript.md",
+      "docs/swift.md": "docs/agents/swift.md"
     },
     "skills": [],
     "files": {
@@ -33,6 +34,7 @@
       "files/tsconfig-base.json": "tsconfig-base.json",
       "files/oxlintrc-base.json": ".oxlintrc-base.json",
       "files/prettierrc.yaml": ".prettierrc.yaml",
+      "files/swift-format.json": ".swift-format",
       "files/analyzers.globalconfig": "eng/analyzers.globalconfig",
       "files/bicepconfig.json": "infra/bicepconfig.json",
       "files/pull_request_template.md": ".github/pull_request_template.md",
