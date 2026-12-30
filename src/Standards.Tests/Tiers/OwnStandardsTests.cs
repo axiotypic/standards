@@ -150,12 +150,26 @@ public sealed partial class OwnStandardsTests
         Assert.Equal(Regex.Match(editor, @"(?m)^\[\*\.swift\]\r?\nindent_size = (\d+)").Groups[1].Value, settings["indentation"]!["spaces"]!.ToString());
     }
 
+    /// <summary>The sync adds no note to Kotlin, so these hold their own. The guide lists the names that they look up.</summary>
+    [Theory]
+    [InlineData("files/kotlin-library.gradle.kts")]
+    [InlineData("files/ktlint.gradle.kts")]
+    [InlineData("files/CheckAndroidApi.kt")]
+    public void Kotlin_build_files_say_that_they_are_a_copy_and_the_guide_lists_the_libraries_they_name(string path)
+    {
+        var text = File.ReadAllText(Path.Combine(Shared, path));
+        var guide = AgentText.Normalise(File.ReadAllText(Path.Combine(Shared, "docs/kotlin.md")));
+
+        Assert.Contains(AgentText.StatePath, text, StringComparison.Ordinal);
+        Assert.All(Regex.Matches(text, @"findLibrary\(""([^""]+)""\)"), library => Assert.Contains($"\n{library.Groups[1].Value} = ", guide, StringComparison.Ordinal));
+    }
+
     [Fact]
     public void The_baseline_of_versions_has_the_cspell_that_the_spelling_script_takes()
     {
         var versions = JsonNode.Parse(File.ReadAllText(Path.Combine(Shared, "versions.json")))!["versions"]!.AsObject();
 
-        Assert.Equal(["node", "pnpm", "dotnet", "python", "cspell", "typescript", "oxlint", "prettier", "swift"], versions.Select(version => version.Key));
+        Assert.Equal(["node", "pnpm", "dotnet", "python", "cspell", "typescript", "oxlint", "prettier", "swift", "gradle", "kotlin", "ktlint"], versions.Select(version => version.Key));
         Assert.All(versions, version => Assert.Matches(@"^\d+(\.\d+){1,2}$", (string)version.Value!));
         Assert.Contains($"cspell {versions["cspell"]}", File.ReadAllText(Path.Combine(Shared, "files/test-spelling.ps1")), StringComparison.Ordinal);
     }
@@ -216,7 +230,7 @@ public sealed partial class OwnStandardsTests
     public void Nothing_in_this_repository_links_to_a_GitHub_repository_that_may_be_private()
     {
         // cspell's schema, which the word list names, the linter that CI downloads, and the sources of the notices.
-        string[] allowed = [Settings.Repository, "streetsidesoftware/cspell", "rhysd/actionlint", "dotnet/roslyn", "dotnet/runtime", "dotnet/sdk"];
+        string[] allowed = [Settings.Repository, "streetsidesoftware/cspell", "rhysd/actionlint", "dotnet/roslyn", "dotnet/runtime", "dotnet/sdk", "eclipse-jgit/jgit"];
         // GitHub's own actions, and the owners the examples and tests make up.
         string[] owners = ["actions", "acme-org", "other-org", "another-org", "another", "owner"];
         var links = Directory.EnumerateFiles(RepositoryFiles.Root, "*", SearchOption.AllDirectories)

@@ -22,8 +22,8 @@ or is not the release pinned. Any repository on GitHub can use them, public or p
 | Rules for coding agents: GitHub writing, parallel work, workflow pins, commit IDs, pnpm and code owners | A block in `AGENTS.md` |
 | Guides to [commits, issues and pull requests](standards/shared/docs/conventions.md) and to [triage labels](standards/shared/docs/triage-labels.md) | `docs/agents/` |
 | Skills to review code, and to create an issue, create a pull request and resolve an issue | `.agents/skills/` and `.claude/skills/` |
-| Optional: guides to [TypeScript](standards/shared/docs/typescript.md) and [Swift](standards/shared/docs/swift.md) repositories | `docs/agents/` |
-| Optional: an `.editorconfig` block, spelling files, issue and pull request templates, and settings for PowerShell, Markdown, Python, TypeScript, Swift, .NET and Bicep | The path that [`tier.json`](standards/shared/tier.json) gives |
+| Optional: guides to [TypeScript](standards/shared/docs/typescript.md), [Swift](standards/shared/docs/swift.md) and [Kotlin](standards/shared/docs/kotlin.md) repositories | `docs/agents/` |
+| Optional: an `.editorconfig` block, spelling files, issue and pull request templates, and settings for PowerShell, Markdown, Python, TypeScript, Swift, Kotlin, .NET and Bicep | The path that [`tier.json`](standards/shared/tier.json) gives |
 
 [`versions.json`](standards/shared/versions.json) lists the oldest version of each tool to use. It is
 not copied.

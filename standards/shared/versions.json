@@ -9,6 +9,9 @@
     "typescript": "7.1.2",
     "oxlint": "1.100.0",
     "prettier": "3.10.3",
-    "swift": "6.4"
+    "swift": "6.4",
+    "gradle": "9.9.3",
+    "kotlin": "2.4.21",
+    "ktlint": "1.8.0"
   }
 }
