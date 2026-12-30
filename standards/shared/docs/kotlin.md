@@ -41,8 +41,34 @@ dependencies {
 }
 ```
 
-Name that folder in `pluginManagement` in `settings.gradle.kts`, with `includeBuild("build-logic")`. Its own
-`settings.gradle.kts` reads the same catalogue, with `from(files("../gradle/libs.versions.toml"))`.
+Add `build-logic/settings.gradle.kts`. This build does not see the repositories or the catalogue of the main one:
+
+```kotlin
+dependencyResolutionManagement {
+    repositories {
+        mavenCentral()
+    }
+    versionCatalogs {
+        create("libs") {
+            from(files("../gradle/libs.versions.toml"))
+        }
+    }
+}
+```
+
+In the main `settings.gradle.kts`, name that folder and the same repository, then `include` each library:
+
+```kotlin
+pluginManagement {
+    includeBuild("build-logic")
+}
+
+dependencyResolutionManagement {
+    repositories {
+        mavenCentral()
+    }
+}
+```
 
 Set `group`, `version` and `repositoryUrl` in `gradle.properties`, so that every library shares them.
 
