@@ -21,7 +21,8 @@
   "optional": {
     "guides": {
       "docs/typescript.md": "docs/agents/typescript.md",
-      "docs/swift.md": "docs/agents/swift.md"
+      "docs/swift.md": "docs/agents/swift.md",
+      "docs/kotlin.md": "docs/agents/kotlin.md"
     },
     "skills": [],
     "files": {
@@ -35,6 +36,9 @@
       "files/oxlintrc-base.json": ".oxlintrc-base.json",
       "files/prettierrc.yaml": ".prettierrc.yaml",
       "files/swift-format.json": ".swift-format",
+      "files/kotlin-library.gradle.kts": "build-logic/src/main/kotlin/kotlin-library.gradle.kts",
+      "files/ktlint.gradle.kts": "build-logic/src/main/kotlin/ktlint.gradle.kts",
+      "files/CheckAndroidApi.kt": "build-logic/src/main/kotlin/CheckAndroidApi.kt",
       "files/analyzers.globalconfig": "eng/analyzers.globalconfig",
       "files/bicepconfig.json": "infra/bicepconfig.json",
       "files/pull_request_template.md": ".github/pull_request_template.md",

@@ -58,6 +58,10 @@ indent_size = 2
 [*.swift]
 indent_size = 4
 
+# Kotlin
+[*.{kt,kts}]
+indent_size = 4
+
 # JSON files
 [*.json]
 indent_size = 2
