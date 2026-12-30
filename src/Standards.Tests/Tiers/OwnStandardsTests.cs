@@ -101,6 +101,7 @@ public sealed partial class OwnStandardsTests
     [InlineData("files/markdownlint-base.yaml", @"line_length: (\d+)")]
     [InlineData("files/ruff-base.toml", @"line-length = (\d+)")]
     [InlineData("files/prettierrc.yaml", @"printWidth: (\d+)")]
+    [InlineData("files/swift-format.json", @"""lineLength"": (\d+)")]
     public void Each_languages_line_limit_is_the_one_in_editorconfig(string path, string pattern)
     {
         var limit = Regex.Match(File.ReadAllText(Path.Combine(Shared, "files/editorconfig")), @"(?m)^max_line_length = (\d+)$").Groups[1].Value;
@@ -139,11 +140,22 @@ public sealed partial class OwnStandardsTests
     }
 
     [Fact]
+    public void Swift_settings_say_that_they_are_a_copy_and_indent_as_editorconfig_does()
+    {
+        var text = File.ReadAllText(Path.Combine(Shared, "files/swift-format.json"));
+        var settings = JsonNode.Parse(text, documentOptions: new() { CommentHandling = JsonCommentHandling.Skip })!;
+        var editor = File.ReadAllText(Path.Combine(Shared, "files/editorconfig"));
+
+        Assert.Contains(AgentText.StatePath, text, StringComparison.Ordinal);
+        Assert.Equal(Regex.Match(editor, @"(?m)^\[\*\.swift\]\r?\nindent_size = (\d+)").Groups[1].Value, settings["indentation"]!["spaces"]!.ToString());
+    }
+
+    [Fact]
     public void The_baseline_of_versions_has_the_cspell_that_the_spelling_script_takes()
     {
         var versions = JsonNode.Parse(File.ReadAllText(Path.Combine(Shared, "versions.json")))!["versions"]!.AsObject();
 
-        Assert.Equal(["node", "pnpm", "dotnet", "python", "cspell", "typescript", "oxlint", "prettier"], versions.Select(version => version.Key));
+        Assert.Equal(["node", "pnpm", "dotnet", "python", "cspell", "typescript", "oxlint", "prettier", "swift"], versions.Select(version => version.Key));
         Assert.All(versions, version => Assert.Matches(@"^\d+(\.\d+){1,2}$", (string)version.Value!));
         Assert.Contains($"cspell {versions["cspell"]}", File.ReadAllText(Path.Combine(Shared, "files/test-spelling.ps1")), StringComparison.Ordinal);
     }

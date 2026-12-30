@@ -54,6 +54,10 @@ indent_size = 2
 [*.{js,jsx,cjs,mjs,ts,tsx,cts,mts}]
 indent_size = 2
 
+# Swift
+[*.swift]
+indent_size = 4
+
 # JSON files
 [*.json]
 indent_size = 2
