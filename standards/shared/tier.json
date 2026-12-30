@@ -19,7 +19,9 @@
     "resolve-issue"
   ],
   "optional": {
-    "guides": {},
+    "guides": {
+      "docs/typescript.md": "docs/agents/typescript.md"
+    },
     "skills": [],
     "files": {
       "files/cspell-words.yaml": "cspell-words.yaml",
@@ -28,6 +30,9 @@
       "files/PSScriptAnalyzerSettings.psd1": "PSScriptAnalyzerSettings.psd1",
       "files/markdownlint-base.yaml": ".markdownlint-base.yaml",
       "files/ruff-base.toml": "ruff-base.toml",
+      "files/tsconfig-base.json": "tsconfig-base.json",
+      "files/oxlintrc-base.json": ".oxlintrc-base.json",
+      "files/prettierrc.yaml": ".prettierrc.yaml",
       "files/analyzers.globalconfig": "eng/analyzers.globalconfig",
       "files/bicepconfig.json": "infra/bicepconfig.json",
       "files/pull_request_template.md": ".github/pull_request_template.md",

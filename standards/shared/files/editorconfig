@@ -50,8 +50,8 @@ indent_size = 2
 [*.{css,scss,sass}]
 indent_size = 2
 
-# Javascript,Typescript
-[*.{js,cjs,mjs,ts}]
+# JavaScript and TypeScript
+[*.{js,jsx,cjs,mjs,ts,tsx,cts,mts}]
 indent_size = 2
 
 # JSON files
